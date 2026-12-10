@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La librairie de Claude — E-commerce &amp; Gestion des Réclamations</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --primary: #1b365d;
+      --primary-hover: #122542;
+      --accent: #c87d20;
+      --accent-soft: #fdf4e7;
+      --text: #1c2430;
+      --muted: #5c687a;
+      --border: #dde3ec;
+      --success: #157347;
+      --success-bg: #e6f4ec;
+      --warning: #9a6700;
+      --warning-bg: #fff6df;
+      --info: #0b5ed7;
+      --info-bg: #e7f1ff;
+      --danger: #b02a37;
+      --danger-bg: #fdebec;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(27, 54, 93, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.52rem 0.95rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .nav-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .pill-count {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 0.1rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      background: linear-gradient(120deg, var(--primary) 0%, #274c82 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 { font-size: 1.65rem; margin-bottom: 0.4rem; }
+    .hero p { color: #e2e8f0; max-width: 640px; font-size: 0.95rem; }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0.62rem 1.05rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.16s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(0.94); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+
+    .btn-light {
+      background: #fff;
+      color: var(--primary);
+    }
+    .btn-light:hover { background: #f1f5f9; }
+
+    .btn-sm { padding: 0.42rem 0.75rem; font-size: 0.82rem; }
+
+    .controls-bar {
+      background: var(--surface);
+      padding: 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .cat-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid transparent;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .search-sort {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.58rem 0.78rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.12);
+    }
+
+    .search-sort input, .search-sort select { width: auto; min-width: 190px; }
+
+    .grid-catalog {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(27, 54, 93, 0.1);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.22rem 0.58rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .stock-ok { font-size: 0.78rem; color: var(--success); font-weight: 600; }
+    .stock-low { font-size: 0.78rem; color: var(--warning); font-weight: 600; }
+
+    .product-icon {
+      height: 86px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      border: 1px dashed rgba(200, 125, 32, 0.35);
+    }
+
+    .card h3 { font-size: 1.02rem; color: var(--text); }
+    .card p.desc { font-size: 0.85rem; color: var(--muted); flex-grow: 1; }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--surface-alt);
+    }
+
+    .price { font-size: 1.08rem; font-weight: 800; color: var(--primary); }
+    .sku { font-size: 0.75rem; color: var(--muted); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.25rem;
+    }
+
+    .panel h2 {
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .cart-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-item:last-child { border-bottom: none; }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--surface-alt);
+      padding: 0.2rem 0.45rem;
+      border-radius: 7px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 5px;
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin: 0.45rem 0;
+      font-size: 0.92rem;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.8rem;
+      padding-top: 0.8rem;
+      border-top: 2px solid var(--border);
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .form-group { margin-bottom: 0.9rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.32rem;
+      color: var(--text);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-top: 0.2rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .st-Nouveau { background: var(--info-bg); color: var(--info); }
+    .st-En\ cours { background: var(--warning-bg); color: var(--warning); }
+    .st-Résolu { background: var(--success-bg); color: var(--success); }
+    .st-Fermé { background: var(--surface-alt); color: var(--muted); }
+
+    .st-Confirmée { background: var(--info-bg); color: var(--info); }
+    .st-En\ préparation { background: var(--warning-bg); color: var(--warning); }
+    .st-Livrée { background: var(--success-bg); color: var(--success); }
+
+    .ticket-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+      background: #fcfdff;
+    }
+
+    .ticket-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .ticket-id { font-weight: 800; color: var(--primary); font-size: 0.95rem; }
+
+    .ticket-reply-box {
+      margin-top: 0.7rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+      align-items: center;
+    }
+
+    .order-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.8rem;
+      background: #fff;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      background: var(--primary);
+      color: #fff;
+      padding: 0.75rem 1.05rem;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">LC</div>
+        <div>
+          <div class="brand-title">La librairie de Claude</div>
+          <div class="brand-sub">Librairie, Papeterie &amp; Centre de Relation Client</div>
+        </div>
+      </div>
+
+      <nav aria-label="Navigation principale">
+        <button class="nav-btn active" data-view="shop" onclick="switchView('shop')">
+          Boutique
+        </button>
+        <button class="nav-btn" data-view="cart" onclick="switchView('cart')">
+          Panier &amp; Commande <span class="pill-count" id="navCartCount">0</span>
+        </button>
+        <button class="nav-btn" data-view="claims-client" onclick="switchView('claims-client')">
+          Réclamations Client <span class="pill-count" id="navClientTickets">0</span>
+        </button>
+        <button class="nav-btn" data-view="claims-admin" onclick="switchView('claims-admin')">
+          Gestionnaire SAV <span class="pill-count" id="navOpenTickets">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- VUE 1 : BOUTIQUE E-COMMERCE -->
+    <section id="view-shop" class="view active">
+      <div class="hero">
+        <div>
+          <h1>La librairie de Claude</h1>
+          <p>
+            Votre espace dédié aux livres, cahiers, fournitures scolaires et articles de bureau.
+            Commandez en ligne et suivez vos réclamations ou demandes de SAV en toute simplicité.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-light" onclick="switchView('cart')">Voir mon panier</button>
+          <button class="btn btn-accent" onclick="switchView('claims-client')">Déposer une réclamation</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="category-tabs" id="categoryTabs"></div>
+        <div class="search-sort">
+          <input type="text" id="searchInput" placeholder="Rechercher un livre, cahier..." oninput="renderCatalog()" />
+          <select id="sortSelect" onchange="renderCatalog()">
+            <option value="default">Tri : Mis en avant</option>
+            <option value="price-asc">Prix : croissant</option>
+            <option value="price-desc">Prix : décroissant</option>
+            <option value="name-asc">Nom : A à Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-catalog" id="catalogGrid"></div>
+    </section>
+
+    <!-- VUE 2 : PANIER, COMMANDE & SUIVI -->
+    <section id="view-cart" class="view">
+      <div class="two-col">
+        <div>
+          <div class="panel">
+            <h2>
+              <span>Votre panier</span>
+              <button class="btn btn-outline btn-sm" onclick="clearCart()">Vider</button>
+            </h2>
+            <div id="cartItemsContainer"></div>
+            <div id="cartTotalsContainer"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Suivi des commandes</h2>
+            <div id="ordersListContainer"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Finaliser la commande</h2>
+          <form id="checkoutForm" onsubmit="placeOrder(event)">
+            <div class="form-group">
+              <label for="custName">Nom complet *</label>
+              <input type="text" id="custName" required placeholder="Ex. Clarisse Mba" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="custPhone">Téléphone *</label>
+                <input type="tel" id="custPhone" required placeholder="Ex. +241 06 00 00 00" />
+              </div>
+              <div class="form-group">
+                <label for="custEmail">Email (optionnel)</label>
+                <input type="email" id="custEmail" placeholder="nom@exemple.com" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="deliveryZone">Zone &amp; mode de retrait / livraison</label>
+              <select id="deliveryZone" onchange="renderCart()">
+                <option value="0">Retrait en boutique — 0 FCFA</option>
+                <option value="1500">Livraison locale (Proximité) — 1 500 FCFA</option>
+                <option value="2500">Livraison urbaine étendue — 2 500 FCFA</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="custAddress">Adresse / point de repère *</label>
+              <input type="text" id="custAddress" required placeholder="Quartier, rue ou précision de livraison" />
+            </div>
+            <div class="form-group">
+              <label for="paymentMethod">Mode de paiement</label>
+              <select id="paymentMethod">
+                <option value="Mobile Money">Mobile Money</option>
+                <option value="Espèces à la livraison / retrait">Espèces à la livraison / retrait</option>
+                <option value="Virement / Carte">Virement / Carte</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">
+              Valider la commande
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 3 : ESPACE CLIENT RÉCLAMATIONS -->
+    <section id="view-claims-client" class="view">
+      <div class="two-col">
+        <div class="panel">
+          <h2>Nouvelle réclamation client</h2>
+          <form id="claimForm" onsubmit="submitClaim(event)">
+            <div class="form-group">
+              <label for="claimOrderId">Numéro de commande concerné (optionnel)</label>
+              <select id="claimOrderId">
+                <option value="">-- Sélectionner une commande ou laisser vide --</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="claimName">Votre nom *</label>
+                <input type="text" id="claimName" required placeholder="Votre nom complet" />
+              </div>
+              <div class="form-group">
+                <label for="claimContact">Téléphone ou email *</label>
+                <input type="text" id="claimContact" required placeholder="Contact pour réponse" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="claimType">Motif de la réclamation</label>
+                <select id="claimType">
+                  <option value="Article manquant">Article manquant</option>
+                  <option value="Produit abîmé ou non conforme">Produit abîmé ou non conforme</option>
+                  <option value="Retard ou problème de livraison">Retard ou problème de livraison</option>
+                  <option value="Facturation ou paiement">Facturation ou paiement</option>
+                  <option value="Autre demande">Autre demande</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="claimPriority">Priorité</label>
+                <select id="claimPriority">
+                  <option value="Normale">Normale</option>
+                  <option value="Élevée">Élevée</option>
+                  <option value="Urgente">Urgente</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="claimSubject">Objet de la réclamation *</label>
+              <input type="text" id="claimSubject" required placeholder="Ex. 2 cahiers manquants dans le colis" />
+            </div>
+            <div class="form-group">
+              <label for="claimDesc">Description détaillée *</label>
+              <textarea id="claimDesc" rows="4" required placeholder="Décrivez précisément la situation afin que notre équipe la traite rapidement..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-accent" style="width:100%;">
+              Soumettre la réclamation
+            </button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Suivi de mes dossiers SAV</h2>
+          <div class="form-group">
+            <input type="text" id="clientTicketFilter" placeholder="Filtrer par n° de ticket (ex. REC-...) ou mot-clé" oninput="renderClientTickets()" />
+          </div>
+          <div id="clientTicketsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 4 : GESTIONNAIRE DE RÉCLAMATIONS & COMMANDES -->
+    <section id="view-claims-admin" class="view">
+      <div class="kpis" id="adminKpis"></div>
+
+      <div class="panel">
+        <h2>
+          <span>Traitement des réclamations clients</span>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <select id="adminStatusFilter" onchange="renderAdminTickets()" style="width:auto;">
+              <option value="ALL">Tous les statuts</option>
+              <option value="Nouveau">Nouveau</option>
+              <option value="En cours">En cours</option>
+              <option value="Résolu">Résolu</option>
+              <option value="Fermé">Fermé</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="resetDemoData()">Réinitialiser démo</button>
+          </div>
+        </h2>
+        <div id="adminTicketsList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Gestion des statuts de commandes</h2>
+        <div id="adminOrdersList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <footer>
+    <strong>La librairie de Claude</strong> — Plateforme E-commerce &amp; Gestion des Réclamations Clients.
+    Les données saisies sont enregistrées localement dans votre navigateur.
+  </footer>
+
+  <script>
+    const STORAGE_KEYS = {
+      CART: "claude_lib_cart_v1",
+      ORDERS: "claude_lib_orders_v1",
+      TICKETS: "claude_lib_tickets_v1"
+    };
+
+    const PRODUCTS = [
+      { id: "LIV-01", cat: "Livres", icon: "BK", name: "Anthologie de la Littérature Francophone", sku: "LIV-01", stock: 18, price: 8500, desc: "Recueil essentiel de textes classiques et contemporains pour étudiants et lecteurs." },
+      { id: "LIV-02", cat: "Livres", icon: "ED", name: "Guide Pratique d'Expression & Rédaction", sku: "LIV-02", stock: 12, price: 6500, desc: "Méthodes claires pour structurer rapports, dissertations et courriers professionnels." },
+      { id: "LIV-03", cat: "Livres", icon: "JE", name: "Les Aventures de la Forêt Bleue (Jeunesse)", sku: "LIV-03", stock: 24, price: 4500, desc: "Roman illustré captivant pour jeunes lecteurs à partir de 8 ans." },
+      { id: "LIV-04", cat: "Livres", icon: "MA", name: "Mathématiques & Logique — Cahier d'Exercices", sku: "LIV-04", stock: 9, price: 7000, desc: "Série d'exercices progressifs avec corrigés détaillés." },
+      { id: "CAH-01", cat: "Cahiers", icon: "CH", name: "Cahier Spirale 200 Pages Grands Carreaux", sku: "CAH-01", stock: 45, price: 2500, desc: "Papier épais 80g/m² agréable à l'écriture, reliure spirale résistante." },
+      { id: "CAH-02", cat: "Cahiers", icon: "CH", name: "Lot de 5 Cahiers Piqûre 96 Pages", sku: "CAH-02", stock: 30, price: 5000, desc: "Format pratique pour cours quotidiens, notes et révisions." },
+      { id: "CAH-03", cat: "Cahiers", icon: "BL", name: "Bloc-Notes A4 Ligné 100 Feuilles", sku: "CAH-03", stock: 22, price: 3200, desc: "Idéal pour réunions, prises de notes et brouillons structurés." },
+      { id: "FRN-01", cat: "Fournitures scolaires", icon: "TR", name: "Trousse Scolaire Double Compartiment", sku: "FRN-01", stock: 16, price: 4000, desc: "Rangement spacieux avec fermeture zippée renforcée." },
+      { id: "FRN-02", cat: "Fournitures scolaires", icon: "GM", name: "Kit Géométrie (Règle, Équerre, Rapporteur, Compas)", sku: "FRN-02", stock: 20, price: 3500, desc: "Graduations lisibles et précision adaptée aux collèges et lycées." },
+      { id: "FRN-03", cat: "Fournitures scolaires", icon: "CR", name: "Boîte de 24 Crayons de Couleur Bois", sku: "FRN-03", stock: 14, price: 4200, desc: "Mines tendres résistantes à la casse pour dessins et schémas." },
+      { id: "BUR-01", cat: "Bureautique", icon: "A4", name: "Ramette Papier A4 80g (500 Feuilles)", sku: "BUR-01", stock: 35, price: 6000, desc: "Haute blancheur compatible impression laser, jet d'encre et photocopie." },
+      { id: "BUR-02", cat: "Bureautique", icon: "CL", name: "Lot de 10 Chemises à Rabats & Élastique", sku: "BUR-02", stock: 25, price: 4800, desc: "Classement sécurisé des dossiers administratifs et supports de cours." },
+      { id: "BUR-03", cat: "Bureautique", icon: "ST", name: "Boîte de 12 Stylos Bille Pointe Moyenne (Bleu)", sku: "BUR-03", stock: 40, price: 3000, desc: "Encre fluide à séchage rapide sans bavure." },
+      { id: "BUR-04", cat: "Bureautique", icon: "SR", name: "Pack de 4 Surligneurs Pastel / Fluorescents", sku: "BUR-04", stock: 19, price: 2800, desc: "Pointe biseautée pour souligner les passages clés." }
+    ];
+
+    const DEFAULT_ORDERS = [
+      {
+        id: "CMD-2026-101",
+        date: "2026-11-20",
+        customer: "Jean-Luc Ondo",
+        phone: "+241 06 11 22 33",
+        address: "Quartier Louis, près du carrefour",
+        payment: "Mobile Money",
+        status: "Livrée",
+        items: [
+          { id: "CAH-01", name: "Cahier Spirale 200 Pages Grands Carreaux", qty: 3, price: 2500 },
+          { id: "BUR-03", name: "Boîte de 12 Stylos Bille Pointe Moyenne (Bleu)", qty: 1, price: 3000 }
+        ],
+        deliveryFee: 1500,
+        total: 12000
+      },
+      {
+        id: "CMD-2026-102",
+        date: "2026-11-22",
+        customer: "Nadine Moussavou",
+        phone: "+241 07 44 55 66",
+        address: "Centre-ville, immeuble administratif",
+        payment: "Espèces à la livraison / retrait",
+        status: "En préparation",
+        items: [
+          { id: "BUR-01", name: "Ramette Papier A4 80g (500 Feuilles)", qty: 2, price: 6000 },
+          { id: "LIV-01", name: "Anthologie de la Littérature Francophone", qty: 1, price: 8500 }
+        ],
+        deliveryFee: 0,
+        total: 20500
+      }
+    ];
+
+    const DEFAULT_TICKETS = [
+      {
+        id: "REC-2026-001",
+        createdAt: "2026-11-21 09:40",
+        orderId: "CMD-2026-101",
+        customer: "Jean-Luc Ondo",
+        contact: "+241 06 11 22 33",
+        type: "Article manquant",
+        priority: "Élevée",
+        subject: "1 boîte de stylos manquante sur la commande CMD-2026-101",
+        description: "J'ai bien reçu les 3 cahiers spirale mais la boîte de stylos bleus ne figurait pas dans le sac.",
+        status: "En cours",
+        reply: "Bonjour M. Ondo, nous vérifions le bon de préparation de votre commande et planifions le complément gratuit."
+      },
+      {
+        id: "REC-2026-002",
+        createdAt: "2026-11-22 14:15",
+        orderId: "",
+        customer: "Pauline Ella",
+        contact: "pauline.ella@exemple.com",
+        type: "Autre demande",
+        priority: "Normale",
+        subject: "Disponibilité de manuels scolaires en quantité pour une classe",
+        description: "Souhaitez-vous savoir si vous pouvez fournir 25 exemplaires du cahier d'exercices de mathématiques sous 48h ?",
+        status: "Résolu",
+        reply: "Bonjour Mme Ella, oui, nous pouvons préparer 25 exemplaires sous 48h avec remise sur volume en boutique."
+      }
+    ];
+
+    let selectedCategory = "Tout";
+    let cart = loadData(STORAGE_KEYS.CART, []);
+    let orders = loadData(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS);
+    let tickets = loadData(STORAGE_KEYS.TICKETS, DEFAULT_TICKETS);
+
+    function loadData(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+      updateBadges();
+    }
+
+    function formatFCFA(amount) {
+      return Number(amount || 0).toLocaleString("fr-FR") + " FCFA";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + viewName).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === viewName);
+      });
+
+      if (viewName === "cart") {
+        renderCart();
+        renderOrders();
+      } else if (viewName === "claims-client") {
+        populateOrderSelect();
+        renderClientTickets();
+      } else if (viewName === "claims-admin") {
+        renderAdmin();
+      }
+    }
+
+    function updateBadges() {
+      const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+      const openCount = tickets.filter(t => t.status === "Nouveau" || t.status === "En cours").length;
+      document.getElementById("navCartCount").textContent = totalQty;
+      document.getElementById("navClientTickets").textContent = tickets.length;
+      document.getElementById("navOpenTickets").textContent = openCount;
+    }
+
+    function renderCategoryTabs() {
+      const cats = ["Tout", ...new Set(PRODUCTS.map(p => p.cat))];
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = cats.map(cat => `
+        <button class="cat-btn ${selectedCategory === cat ? "active" : ""}" onclick="selectCategory('${escapeHtml(cat)}')">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryTabs();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+
+      let list = PRODUCTS.filter(p => {
+        const matchCat = selectedCategory === "Tout" || p.cat === selectedCategory;
+        const matchQuery = !query ||
+          p.name.toLowerCase().includes(query) ||
+          p.desc.toLowerCase().includes(query) ||
+          p.cat.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      else if (sort === "name-asc") list.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+
+      const grid = document.getElementById("catalogGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Aucun article ne correspond à votre recherche.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="tag">${escapeHtml(p.cat)}</span>
+              <span class="${p.stock <= 10 ? "stock-low" : "stock-ok"}">
+                ${p.stock <= 10 ? "Stock limité (" + p.stock + ")" : "En stock (" + p.stock + ")"}
+              </span>
+            </div>
+            <div class="product-icon" style="margin-top:0.75rem;">${escapeHtml(p.icon)}</div>
+          </div>
+
+          <h3 style="margin-top:0.5rem;">${escapeHtml(p.name)}</h3>
+          <p class="desc">${escapeHtml(p.desc)}</p>
+
+          <div>
+            <div class="price-row">
+              <span class="price">${formatFCFA(p.price)}</span>
+              <span class="sku">Réf. ${escapeHtml(p.sku)}</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%; margin-top:0.7rem;" onclick="addToCart('${p.id}')">
+              Ajouter au panier
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function addToCart(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+      saveData();
+      showToast(`"${prod.name}" ajouté au panier.`);
+    }
+
+    function changeQty(productId, delta) {
+      const idx = cart.findIndex(item => item.id === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveData();
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveData();
+      renderCart();
+      showToast("Panier vidé.");
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItemsContainer");
+      const totalsContainer = document.getElementById("cartTotalsContainer");
+      const fee = Number(document.getElementById("deliveryZone").value || 0);
+
+      if (!cart.length) {
+        container.innerHTML = `<div class="empty-state">Votre panier est vide. Ajoutez des articles depuis la boutique.</div>`;
+        totalsContainer.innerHTML = "";
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:700;">${escapeHtml(item.name)}</div>
+            <div style="font-size:0.84rem; color:var(--muted);">${formatFCFA(item.price)} l'unité</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.85rem;">
+            <div class="qty-box">
+              <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+              <span style="font-weight:700; min-width:20px; text-align:center;">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+            </div>
+            <div style="font-weight:800; min-width:95px; text-align:right;">${formatFCFA(item.price * item.qty)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      totalsContainer.innerHTML = `
+        <div style="margin-top:0.85rem;">
+          <div class="summary-line"><span>Sous-total articles</span><span>${formatFCFA(subtotal)}</span></div>
+          <div class="summary-line"><span>Frais de livraison / retrait</span><span>${formatFCFA(fee)}</span></div>
+          <div class="summary-total"><span>Total à payer</span><span>${formatFCFA(subtotal + fee)}</span></div>
+        </div>
+      `;
+    }
+
+    function placeOrder(e) {
+      e.preventDefault();
+      if (!cart.length) {
+        showToast("Ajoutez au moins un article avant de valider.");
+        return;
+      }
+
+      const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const deliveryFee = Number(document.getElementById("deliveryZone").value || 0);
+      const order = {
+        id: "CMD-2026-" + String(Math.floor(100 + Math.random() * 900)),
+        date: new Date().toISOString().slice(0, 10),
+        customer: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        address: document.getElementById("custAddress").value.trim(),
+        payment: document.getElementById("paymentMethod").value,
+        status: "Confirmée",
+        items: structuredClone(cart),
+        deliveryFee,
+        total: subtotal + deliveryFee
+      };
+
+      orders.unshift(order);
+      cart = [];
+      saveData();
+      document.getElementById("checkoutForm").reset();
+      renderCart();
+      renderOrders();
+      showToast(`Commande ${order.id} enregistrée !`);
+    }
+
+    function renderOrders() {
+      const container = document.getElementById("ordersListContainer");
+      if (!orders.length) {
+        container.innerHTML = `<div class="empty-state">Aucune commande enregistrée pour le moment.</div>`;
+        return;
+      }
+
+      container.innerHTML = orders.map(o => `
+        <div class="order-item">
+          <div class="ticket-head">
+            <div>
+              <span class="ticket-id">${escapeHtml(o.id)}</span>
+              <span style="font-size:0.82rem; color:var(--muted); margin-left:0.4rem;">• ${escapeHtml(o.date)} • ${escapeHtml(o.customer)}</span>
+            </div>
+            <span class="badge st-${escapeHtml(o.status)}">${escapeHtml(o.status)}</span>
+          </div>
+          <div style="font-size:0.85rem; color:var(--muted); margin-bottom:0.4rem;">
+            ${o.items.map(i => `${escapeHtml(i.name)} (x${i.qty})`).join(", ")}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.88rem; font-weight:700;">
+            <span>Paiement : ${escapeHtml(o.payment)}</span>
+            <span>Total : ${formatFCFA(o.total)}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function populateOrderSelect() {
+      const sel = document.getElementById("claimOrderId");
+      sel.innerHTML = `<option value="">-- Sélectionner une commande ou laisser vide --</option>` +
+        orders.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.id)} — ${escapeHtml(o.customer)} (${formatFCFA(o.total)})</option>`).join("");
+    }
+
+    function submitClaim(e) {
+      e.preventDefault();
+      const ticket = {
+        id: "REC-2026-" + String(Math.floor(100 + Math.random() * 900)),
+        createdAt: new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }),
+        orderId: document.getElementById("claimOrderId").value,
+        customer: document.getElementById("claimName").value.trim(),
+        contact: document.getElementById("claimContact").value.trim(),
+        type: document.getElementById("claimType").value,
+        priority: document.getElementById("claimPriority").value,
+        subject: document.getElementById("claimSubject").value.trim(),
+        description: document.getElementById("claimDesc").value.trim(),
+        status: "Nouveau",
+        reply: ""
+      };
+
+      tickets.unshift(ticket);
+      saveData();
+      document.getElementById("claimForm").reset();
+      renderClientTickets();
+      showToast(`Réclamation ${ticket.id} transmise au service client.`);
+    }
+
+    function renderClientTickets() {
+      const filter = (document.getElementById("clientTicketFilter").value || "").trim().toLowerCase();
+      const container = document.getElementById("clientTicketsList");
+
+      const list = tickets.filter(t => !filter ||
+        t.id.toLowerCase().includes(filter) ||
+        t.subject.toLowerCase().includes(filter) ||
+        t.customer.toLowerCase().includes(filter) ||
+        (t.orderId && t.orderId.toLowerCase().includes(filter))
+      );
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">Aucune réclamation trouvée.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(t => `
+        <div class="ticket-card">
+          <div class="ticket-head">
+            <div>
+              <span class="ticket-id">${escapeHtml(t.id)}</span>
+              <span style="font-size:0.8rem; color:var(--muted);">• ${escapeHtml(t.createdAt)}</span>
+              ${t.orderId ? `<span class="tag" style="margin-left:0.4rem;">${escapeHtml(t.orderId)}</span>` : ""}
+            </div>
+            <span class="badge st-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span>
+          </div>
+          <div style="font-weight:700; margin-bottom:0.25rem;">${escapeHtml(t.subject)}</div>
+          <p style="font-size:0.86rem; color:var(--muted);">${escapeHtml(t.description)}</p>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:0.4rem;">
+            Client : ${escapeHtml(t.customer)} • Motif : ${escapeHtml(t.type)} • Priorité : ${escapeHtml(t.priority)}
+          </div>
+          ${t.reply ? `
+            <div class="ticket-reply-box">
+              <strong>Réponse de La librairie de Claude :</strong><br/>
+              ${escapeHtml(t.reply)}
+            </div>
+          ` : `<div style="font-size:0.8rem; color:var(--muted); font-style:italic; margin-top:0.5rem;">En attente de réponse du gestionnaire SAV.</div>`}
+        </div>
+      `).join("");
+    }
+
+    function renderAdmin() {
+      const total = tickets.length;
+      const open = tickets.filter(t => t.status === "Nouveau" || t.status === "En cours").length;
+      const resolved = tickets.filter(t => t.status === "Résolu" || t.status === "Fermé").length;
+      const revenue = orders.reduce((acc, o) => acc + (o.total || 0), 0);
+
+      document.getElementById("adminKpis").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Réclamations totales</div><div class="kpi-val">${total}</div></div>
+        <div class="kpi-card"><div class="kpi-label">À traiter / En cours</div><div class="kpi-val">${open}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Traitées / Résolues</div><div class="kpi-val">${resolved}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Volume commandes</div><div class="kpi-val" style="font-size:1.2rem;">${formatFCFA(revenue)}</div></div>
+      `;
+
+      renderAdminTickets();
+      renderAdminOrders();
+    }
+
+    function renderAdminTickets() {
+      const statusFilter = document.getElementById("adminStatusFilter").value;
+      const container = document.getElementById("adminTicketsList");
+      const list = statusFilter === "ALL" ? tickets : tickets.filter(t => t.status === statusFilter);
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state">Aucune réclamation pour ce filtre.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(t => `
+        <div class="ticket-card">
+          <div class="ticket-head">
+            <div>
+              <span class="ticket-id">${escapeHtml(t.id)}</span>
+              <span style="font-size:0.82rem; color:var(--muted);">• ${escapeHtml(t.customer)} (${escapeHtml(t.contact)}) • ${escapeHtml(t.createdAt)}</span>
+            </div>
+            <span class="badge st-${escapeHtml(t.status)}">${escapeHtml(t.status)}</span>
+          </div>
+          <div style="font-weight:700;">${escapeHtml(t.subject)} <span class="tag">${escapeHtml(t.type)}</span></div>
+          <p style="font-size:0.86rem; color:var(--text); margin:0.35rem 0;">${escapeHtml(t.description)}</p>
+          ${t.orderId ? `<div style="font-size:0.8rem; color:var(--primary); font-weight:600;">Commande associée : ${escapeHtml(t.orderId)}</div>` : ""}
+
+          <div class="admin-actions">
+            <select id="status-${t.id}" style="width:auto;">
+              <option value="Nouveau" ${t.status === "Nouveau" ? "selected" : ""}>Nouveau</option>
+              <option value="En cours" ${t.status === "En cours" ? "selected" : ""}>En cours</option>
+              <option value="Résolu" ${t.status === "Résolu" ? "selected" : ""}>Résolu</option>
+              <option value="Fermé" ${t.status === "Fermé" ? "selected" : ""}>Fermé</option>
+            </select>
+            <input type="text" id="reply-${t.id}" value="${escapeHtml(t.reply)}" placeholder="Saisir une réponse officielle au client..." style="flex:1; min-width:220px;" />
+            <button class="btn btn-primary btn-sm" onclick="saveTicketUpdate('${t.id}')">Enregistrer</button>
+            <button class="btn btn-outline btn-sm" onclick="deleteTicket('${t.id}')">Supprimer</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function saveTicketUpdate(ticketId) {
+      const t = tickets.find(item => item.id === ticketId);
+      if (!t) return;
+      t.status = document.getElementById("status-" + ticketId).value;
+      t.reply = document.getElementById("reply-" + ticketId).value.trim();
+      saveData();
+      renderAdmin();
+      showToast(`Dossier ${ticketId} mis à jour.`);
+    }
+
+    function deleteTicket(ticketId) {
+      tickets = tickets.filter(item => item.id !== ticketId);
+      saveData();
+      renderAdmin();
+      showToast(`Dossier ${ticketId} supprimé.`);
+    }
+
+    function renderAdminOrders() {
+      const container = document.getElementById("adminOrdersList");
+      if (!orders.length) {
+        container.innerHTML = `<div class="empty-state">Aucune commande.</div>`;
+        return;
+      }
+
+      container.innerHTML = orders.map(o => `
+        <div class="order-item" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+          <div>
+            <span class="ticket-id">${escapeHtml(o.id)}</span> — <strong>${escapeHtml(o.customer)}</strong> (${escapeHtml(o.phone)})
+            <div style="font-size:0.82rem; color:var(--muted);">${escapeHtml(o.address)} • ${formatFCFA(o.total)}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <span class="badge st-${escapeHtml(o.status)}">${escapeHtml(o.status)}</span>
+            <select onchange="updateOrderStatus('${o.id}', this.value)" style="width:auto;">
+              <option value="Confirmée" ${o.status === "Confirmée" ? "selected" : ""}>Confirmée</option>
+              <option value="En préparation" ${o.status === "En préparation" ? "selected" : ""}>En préparation</option>
+              <option value="Livrée" ${o.status === "Livrée" ? "selected" : ""}>Livrée</option>
+            </select>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const o = orders.find(item => item.id === orderId);
+      if (!o) return;
+      o.status = newStatus;
+      saveData();
+      renderAdmin();
+      showToast(`Commande ${orderId} : ${newStatus}.`);
+    }
+
+    function resetDemoData() {
+      orders = structuredClone(DEFAULT_ORDERS);
+      tickets = structuredClone(DEFAULT_TICKETS);
+      cart = [];
+      saveData();
+      renderCatalog();
+      renderAdmin();
+      showToast("Données de démonstration réinitialisées.");
+    }
+
+    renderCategoryTabs();
+    renderCatalog();
+    updateBadges();
+  </script>
+</body>
+</html>
